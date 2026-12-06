@@ -34,9 +34,16 @@ public class TextPreprocessor {
         PHRASE_SYNONYMS.put(Pattern.compile("\\bdata\\s+structures\\b"), " dsa ");
         PHRASE_SYNONYMS.put(Pattern.compile("\\bcore\\s+java\\b|\\bjava\\s+se\\b|\\bj2se\\b"), " java ");
         PHRASE_SYNONYMS.put(Pattern.compile("\\bspring[-\\s]*boot\\b|\\bspringboot\\b"), " spring_boot ");
-        PHRASE_SYNONYMS.put(Pattern.compile("\\bspring\\s+framework\\b|\\bspring\\s+mvc\\b|\\bspring(?!\\s*-?\\s*boot\\b)\\b"), " spring_framework ");
+        PHRASE_SYNONYMS.put(Pattern.compile("\\bspring\\s+data\\s+jpa\\b|\\bspring\\s+data\\b"), " spring_data_jpa ");
+        PHRASE_SYNONYMS.put(Pattern.compile("\\bspring\\s+security\\b"), " spring_security ");
+        PHRASE_SYNONYMS.put(Pattern.compile("\\bspring\\s+framework\\b|\\bspring\\s+mvc\\b|\\bspring\\s+core\\b|\\bspring(?!\\s*-?\\s*boot\\b)(?!\\s+(?:20\\d{2}|19\\d{2}|semester|term|quarter|break|cohort|session|internship|hackathon|hiring|drive|edition|campus|season|fest)\\b)\\b"), " spring_framework ");
+        PHRASE_SYNONYMS.put(Pattern.compile("\\bcollections\\s+framework\\b|\\bjava\\s+collections\\b|\\bcollections\\s+api\\b"), " collections_framework ");
+        PHRASE_SYNONYMS.put(Pattern.compile("\\bexception\\s+handling\\b"), " exception_handling ");
+        PHRASE_SYNONYMS.put(Pattern.compile("\\bmulti[-\\s]*threading\\b"), " multithreading ");
+        PHRASE_SYNONYMS.put(Pattern.compile("\\bci\\s*/\\s*cd\\b|\\bci\\s+cd\\b|\\bgithub\\s+actions\\b"), " ci_cd ");
         PHRASE_SYNONYMS.put(Pattern.compile("\\brestful\\s+web\\s+services?\\b|\\brestful\\s+services?\\b|\\brestful\\s+apis?\\b|\\brest\\s+services?\\b|\\brest\\s+apis?\\b"), " rest_api ");
         PHRASE_SYNONYMS.put(Pattern.compile("\\bproblem[-\\s]+solving\\b"), " problem_solving ");
+        PHRASE_SYNONYMS.put(Pattern.compile("\\btroubleshoot(?:ing)?\\b"), " debugging ");
         PHRASE_SYNONYMS.put(Pattern.compile("\\bmachine\\s+learning\\b"), " machine_learning ");
         PHRASE_SYNONYMS.put(Pattern.compile("\\bdeep\\s+learning\\b"), " deep_learning ");
         PHRASE_SYNONYMS.put(Pattern.compile("\\bnatural\\s+language\\s+processing\\b"), " nlp ");

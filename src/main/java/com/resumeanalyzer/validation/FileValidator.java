@@ -5,19 +5,23 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 /**
- * Validates uploaded resume files for size, extension, and actual binary signature.
+ * Validates uploaded resume files for size, extension, binary signature, and OOXML archive structure.
  * Never persists files to disk; inspects uploaded bytes in memory only.
  */
 @Component
 public class FileValidator {
 
     public static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024; // 5 MB
+    private static final int MAX_ZIP_ENTRIES_INSPECTED = 2000;
     private static final Set<String> SUPPORTED_EXTENSIONS = Set.of("pdf", "docx");
 
     public enum FileType {
@@ -27,9 +31,6 @@ public class FileValidator {
 
     /**
      * Validates an uploaded MultipartFile and returns its detected FileType.
-     *
-     * @param file uploaded multipart file
-     * @return validated FileType (PDF or DOCX)
      */
     public FileType validate(MultipartFile file) {
         if (file == null || file.isEmpty() || file.getSize() == 0) {
@@ -62,11 +63,7 @@ public class FileValidator {
     }
 
     /**
-     * Validates raw file bytes against the expected extension signature.
-     *
-     * @param bytes     file bytes in memory
-     * @param extension lowercase file extension ("pdf" or "docx")
-     * @return validated FileType
+     * Validates raw file bytes against the expected extension signature and OOXML structure.
      */
     public FileType validateBytes(byte[] bytes, String extension) {
         if (bytes == null || bytes.length == 0) {
@@ -91,9 +88,9 @@ public class FileValidator {
         }
 
         if ("docx".equals(normalizedExt)) {
-            if (!hasZipSignature(bytes)) {
+            if (!hasZipSignature(bytes) || !hasRequiredDocxOoxmlEntries(bytes)) {
                 throw new InvalidFileException(
-                        "Invalid DOCX file content. The file does not match a valid Word (.docx) archive."
+                        "Invalid DOCX file content. Missing required Word OOXML structure ([Content_Types].xml and word/document.xml)."
                 );
             }
             return FileType.DOCX;
@@ -125,10 +122,39 @@ public class FileValidator {
         if (bytes.length < 4) {
             return false;
         }
-        // Standard ZIP signatures: PK\x03\x04 (local header) or PK\x05\x06 (empty archive)
         return bytes[0] == 0x50 && bytes[1] == 0x4B
                 && ((bytes[2] == 0x03 && bytes[3] == 0x04)
                 || (bytes[2] == 0x05 && bytes[3] == 0x06));
     }
-}
 
+    private boolean hasRequiredDocxOoxmlEntries(byte[] bytes) {
+        boolean hasContentTypes = false;
+        boolean hasWordDocument = false;
+        int entryCount = 0;
+
+        try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8)) {
+            ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                entryCount++;
+                if (entryCount > MAX_ZIP_ENTRIES_INSPECTED) {
+                    return false;
+                }
+                String name = entry.getName();
+                if (name != null) {
+                    String normalizedName = name.replace('\\', '/').toLowerCase(Locale.ROOT);
+                    if ("[content_types].xml".equals(normalizedName)) {
+                        hasContentTypes = true;
+                    } else if ("word/document.xml".equals(normalizedName)) {
+                        hasWordDocument = true;
+                    }
+                }
+                if (hasContentTypes && hasWordDocument) {
+                    return true;
+                }
+            }
+        } catch (IOException | IllegalArgumentException ex) {
+            return false;
+        }
+        return false;
+    }
+}

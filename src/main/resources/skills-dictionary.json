@@ -14,7 +14,7 @@
       ]
     },
     {
-      "name": "CS Fundamentals & Engineering",
+      "name": "CS Fundamentals & Core Java Concepts",
       "skills": [
         {
           "name": "Object-Oriented Programming (OOP)",
@@ -24,8 +24,11 @@
           "name": "Data Structures and Algorithms (DSA)",
           "aliases": ["data structures and algorithms (dsa)", "data structures and algorithms", "data structures & algorithms", "data structures", "algorithms", "dsa"]
         },
+        { "name": "Collections Framework", "aliases": ["collections framework", "java collections", "collections api"] },
+        { "name": "Multithreading", "aliases": ["multithreading", "multi-threading", "java concurrency", "concurrency"] },
+        { "name": "Exception Handling", "aliases": ["exception handling"] },
         { "name": "Problem-solving", "aliases": ["problem-solving", "problem solving", "analytical problem solving"] },
-        { "name": "Debugging", "aliases": ["debugging", "debug", "troubleshooting"] }
+        { "name": "Debugging", "aliases": ["debugging", "debug", "debugged", "troubleshooting", "troubleshoot"] }
       ]
     },
     {
@@ -37,8 +40,11 @@
         { "name": "Angular", "aliases": ["angular", "angularjs"] },
         { "name": "Node.js", "aliases": ["node.js", "nodejs", "node js"] },
         { "name": "Express.js", "aliases": ["express.js", "expressjs", "express js"] },
-        { "name": "Spring Framework", "aliases": ["spring framework", "spring mvc", "spring"] },
+        { "name": "Spring Framework", "aliases": ["spring framework", "spring mvc", "spring core", "spring"] },
         { "name": "Spring Boot", "aliases": ["spring boot", "springboot", "spring-boot"] },
+        { "name": "Spring Data JPA", "aliases": ["spring data jpa", "spring data"] },
+        { "name": "Spring Security", "aliases": ["spring security"] },
+        { "name": "Microservices", "aliases": ["microservices", "microservice architecture", "microservice"] },
         {
           "name": "REST APIs",
           "aliases": [
@@ -53,6 +59,9 @@
             "rest service"
           ]
         },
+        { "name": "JSON", "aliases": ["json"] },
+        { "name": "Servlets", "aliases": ["servlets", "java servlets", "servlet"] },
+        { "name": "JSP", "aliases": ["jsp", "javaserver pages"] },
         { "name": "JDBC", "aliases": ["jdbc", "java database connectivity"] },
         { "name": "Hibernate", "aliases": ["hibernate", "hibernate orm", "jpa"] },
         { "name": ".NET", "aliases": [".net", "dotnet", "asp.net", ".net core", "asp.net core"] },
@@ -91,9 +100,13 @@
         { "name": "Git", "aliases": ["git"] },
         { "name": "GitHub", "aliases": ["github"] },
         { "name": "Maven", "aliases": ["maven", "apache maven"] },
+        { "name": "Gradle", "aliases": ["gradle"] },
         { "name": "JUnit", "aliases": ["junit", "junit 5", "junit5", "junit 4"] },
         { "name": "Mockito", "aliases": ["mockito"] },
+        { "name": "Postman", "aliases": ["postman"] },
         { "name": "Docker", "aliases": ["docker", "dockerfile", "docker compose"] },
+        { "name": "Kubernetes", "aliases": ["kubernetes", "k8s"] },
+        { "name": "CI/CD", "aliases": ["ci/cd", "ci cd", "github actions", "jenkins"] },
         { "name": "AWS", "aliases": ["aws", "amazon web services"] },
         { "name": "Linux", "aliases": ["linux", "ubuntu", "centos", "debian"] },
         { "name": "VS Code", "aliases": ["vs code", "vscode", "visual studio code"] }

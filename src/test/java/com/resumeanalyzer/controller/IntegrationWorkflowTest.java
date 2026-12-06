@@ -293,6 +293,124 @@ class IntegrationWorkflowTest {
         }
     }
 
+    @Test
+    void tamperedReportPayloadIsRejectedWithBadRequest() throws Exception {
+        String analyzePayload = objectMapper.writeValueAsString(Map.of(
+                "jobTitle", "Java Developer",
+                "jobDescription", "Need Java, Spring Boot, Hibernate, Maven.",
+                "resumeText", "Experienced in Java only."
+        ));
+
+        MvcResult analyzeRes = mockMvc.perform(post("/api/matching/analyze")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(analyzePayload))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode original = objectMapper.readTree(analyzeRes.getResponse().getContentAsString());
+        ((com.fasterxml.jackson.databind.node.ObjectNode) original).put("combinedScore", 99.9);
+        String tamperedJson = objectMapper.writeValueAsString(original);
+
+        mockMvc.perform(post("/api/report/download")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(tamperedJson))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
+    void securityHeadersAndDtoSizeLimitsAreEnforced() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().exists("Content-Security-Policy"))
+                .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"));
+
+        String oversizedTitlePayload = objectMapper.writeValueAsString(Map.of(
+                "jobTitle", "J".repeat(250),
+                "jobDescription", "Need Java and Spring Boot developer."
+        ));
+        mockMvc.perform(post("/api/job/validate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(oversizedTitlePayload))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void multiColumnPdfResumeWithLongUrlExtractsCleanlyAndGeneratesValidPdf() throws Exception {
+        byte[] twoColumnPdf = buildTwoColumnPdfBytes();
+        MockMultipartFile file = new MockMultipartFile("file", "multicolumn.pdf", "application/pdf", twoColumnPdf);
+
+        MvcResult uploadRes = mockMvc.perform(multipart("/api/resume/upload").file(file))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fileType").value("PDF"))
+                .andReturn();
+
+        String extractedText = objectMapper.readTree(uploadRes.getResponse().getContentAsString())
+                .get("extractedText").asText();
+        assertTrue(extractedText.contains("Java"));
+        assertTrue(extractedText.contains("PostgreSQL"));
+        assertTrue(extractedText.contains("https://github.com/"));
+
+        String analyzePayload = objectMapper.writeValueAsString(Map.of(
+                "jobTitle", "Backend Engineer",
+                "jobDescription", "Looking for Java, PostgreSQL, Spring Boot, and Git.",
+                "resumeText", extractedText
+        ));
+
+        MvcResult analyzeRes = mockMvc.perform(post("/api/matching/analyze")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(analyzePayload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.explicitlyMatchedSkills").isArray())
+                .andReturn();
+
+        MvcResult pdfRes = mockMvc.perform(post("/api/report/download")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(analyzeRes.getResponse().getContentAsString()))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", MediaType.APPLICATION_PDF_VALUE))
+                .andReturn();
+
+        try (PDDocument downloaded = Loader.loadPDF(pdfRes.getResponse().getContentAsByteArray())) {
+            String pdfText = new PDFTextStripper().getText(downloaded);
+            assertTrue(pdfText.contains("Backend Engineer"));
+            assertTrue(pdfText.contains("Spring Boot"));
+        }
+    }
+
+    private byte[] buildTwoColumnPdfBytes() throws Exception {
+        try (PDDocument doc = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            PDPage page = new PDPage();
+            doc.addPage(page);
+            PDType1Font font = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+            try (PDPageContentStream cs = new PDPageContentStream(doc, page)) {
+                // Left column
+                cs.beginText();
+                cs.setFont(font, 10);
+                cs.newLineAtOffset(40, 720);
+                cs.showText("TECHNICAL SKILLS");
+                cs.newLineAtOffset(0, -16);
+                cs.showText("Java, SQL, Git");
+                cs.newLineAtOffset(0, -16);
+                cs.showText("Portfolio: https://github.com/yagnesh747/very-long-portfolio-repository-example-url-without-spaces");
+                cs.endText();
+
+                // Right column
+                cs.beginText();
+                cs.setFont(font, 10);
+                cs.newLineAtOffset(320, 720);
+                cs.showText("PROJECTS");
+                cs.newLineAtOffset(0, -16);
+                cs.showText("Built analytics backend with PostgreSQL.");
+                cs.endText();
+            }
+            doc.save(out);
+            return out.toByteArray();
+        }
+    }
+
     private byte[] buildSampleDocxBytes(String... paragraphs) throws Exception {
         try (XWPFDocument doc = new XWPFDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             for (String text : paragraphs) {

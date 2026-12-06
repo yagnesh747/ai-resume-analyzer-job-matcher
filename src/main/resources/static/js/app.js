@@ -32,7 +32,9 @@
             if (label && message) {
                 label.textContent = message;
             }
-            overlay.classList.toggle('active', Boolean(visible));
+            const isActive = Boolean(visible);
+            overlay.classList.toggle('active', isActive);
+            overlay.setAttribute('aria-busy', isActive ? 'true' : 'false');
         },
 
         showAlert(containerId, type, message) {

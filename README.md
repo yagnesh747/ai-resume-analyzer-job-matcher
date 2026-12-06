@@ -232,22 +232,31 @@ ai-resume-analyzer/
     "customJobSkills": null
   }
   ```
-- **Description:** Executes skill matching and TF-IDF cosine similarity, returning scores, matched evidence snippets, missing terms, and suggestions.
+- **Response Highlights:** Returns `combinedScore`, `skillMatchScore`, `textSimilarityScore`, `totalJobSkills`, `matchedSkillCount`, `inferredSkillCount`, `matchedSkills`, `explicitlyMatchedSkills`, `manuallyConfirmedSkills`, `matchedSkillsWithEvidence`, `inferredSkills`, `skillsNotDetected`, `resumeKeywords`, `jobKeywords`, `improvementSuggestions`, `disclaimer`, and an HMAC-SHA256 `reportSignature`.
 
 ### 5. Download PDF Report (`POST /api/report/download`)
-- **Content-Type:** `application/json` (accepts the `MatchingResponse` JSON payload)
-- **Response:** `application/pdf` binary attachment.
+- **Content-Type:** `application/json` (accepts the signed `MatchingResponse` JSON payload)
+- **Integrity Check:** Verifies the server-issued `reportSignature` so client-side tampering with scores or skills is rejected (`400 Bad Request`).
+- **Response:** `application/pdf` binary attachment with multi-page layout and `Page X of Y` footers.
+
+### 6. Load Sample Profile (`GET /api/samples/{role}`)
+- **Roles:** `java`, `python`, `fullstack`, `aiml`
+- **Description:** Returns synthetic resume and job description pairs from `sample-data/` for demonstration.
+
+### 7. Inspect Skill Dictionary (`GET /api/matching/skills-dictionary`)
+- **Description:** Lists all configured skill categories and canonical skill names from `skills-dictionary.json`.
 
 ---
 
 ## 11. Matching Algorithm & Score Calculation
 
 ### Step 1: Skill Extraction
-- Reads configurable categories and aliases from `src/main/resources/skills-dictionary.json` (including Core Java, OOP, DSA, Spring Framework, Spring Boot, REST APIs, JDBC, Hibernate, SQL, MySQL, HTML, CSS, JavaScript, Git, GitHub, Maven, JUnit, Problem-solving, Debugging, Python/ML, and DevOps stacks).
-- Applies token-boundary regex matching so `C` does not falsely match inside `CSS`, `C++`, `C#`, `Docker`, or `React`, `SQL` does not falsely match inside `MySQL` or `PostgreSQL`, `Java` does not duplicate `Core Java`, and `Spring` does not duplicate `Spring Boot`.
+- Reads configurable categories and aliases from `src/main/resources/skills-dictionary.json` (including canonical `Java` unifying `Core Java`/`Java SE`, OOP, DSA, Collections Framework, Multithreading, Spring Framework, Spring Boot, Spring Data JPA, Spring Security, Microservices, REST APIs, JDBC, Hibernate, SQL, MySQL, HTML, CSS, JavaScript, Git, GitHub, Maven, Gradle, JUnit, Problem-solving, Debugging, Python/ML/Computer Vision, Docker, Kubernetes, CI/CD, AWS, and Linux).
+- Applies token-boundary regex matching so `C` does not falsely match inside `CSS`, `C++`, `C#`, `Docker`, or `React`, `SQL` does not falsely match inside `MySQL` or `PostgreSQL`, `Core Java` normalizes to canonical `Java` (counted once, not twice), and `Spring Boot` or seasonal strings like `"Spring 2024"` / `"Spring Hackathon"` do not falsely trigger `Spring Framework`.
 
 ### Step 2: Skill Match Score (70% Weight)
-$$\text{Skill Match Score} = \left( \frac{\text{Matched Job Description Skills}}{\text{Total Identified Job Description Skills}} \right) \times 100$$
+$$\text{Skill Match Score} = \left( \frac{\text{Unique Confirmed/Explicitly Matched JD Skills}}{\text{Total Unique Job Description Skills}} \right) \times 100$$
+*(Inferred skills are reported in their own separate category and are excluded from the Skill Match Score.)*
 
 ### Step 3: TF-IDF & Cosine Similarity (30% Weight)
 - Normalizes technical synonyms (`OOP`, `DSA`, `RESTful Services`, `Core Java`, `Spring Boot`, `JS`, etc.), removes English stop words and generic HR boilerplate, applies Apache OpenNLP `PorterStemmer` to general contextual terms, and preserves technical tokens (`C++`, `C#`, `.NET`, `Node.js`, `Scikit-learn`).

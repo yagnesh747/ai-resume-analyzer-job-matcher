@@ -8,6 +8,7 @@
     let reviewedSkills = [];
     let skillsManuallyEdited = false;
     let lastExtractedTextSnapshot = '';
+    let uploadedFileMeta = null;
 
     document.addEventListener('DOMContentLoaded', () => {
         const dropzone = document.getElementById('dropzone');
@@ -32,19 +33,27 @@
 
         const isCheckerPage = Boolean(step2Card);
 
-        // Restore draft if user uploaded on Home page and navigated to /analyze
+        // Restore draft ONLY when explicitly navigating from Home via Continue (?draft=1)
         if (isCheckerPage) {
-            const draftRaw = sessionStorage.getItem('resumeDraft');
+            const params = new URLSearchParams(window.location.search);
+            const draftRaw = params.get('draft') === '1' ? sessionStorage.getItem('resumeDraft') : null;
             if (draftRaw) {
                 try {
                     const draft = JSON.parse(draftRaw);
-                    showSelectedFile(draft.filename, draft.fileSizeBytes);
+                    uploadedFileMeta = {
+                        filename: draft.filename || 'Uploaded file',
+                        fileSizeBytes: draft.fileSizeBytes || 0
+                    };
+                    showSelectedFile(uploadedFileMeta.filename, uploadedFileMeta.fileSizeBytes);
                     applyExtractedResume(draft);
                     revealStep2();
                     ResumeApp.showAlert('resumeAlertBox', 'success', draft.message || 'Resume loaded for review.');
                 } catch (ignored) {
                     sessionStorage.removeItem('resumeDraft');
+                    uploadedFileMeta = null;
                 }
+            } else {
+                sessionStorage.removeItem('resumeDraft');
             }
         }
 
@@ -68,6 +77,13 @@
         if (dropzone && fileInput) {
             dropzone.addEventListener('click', (e) => {
                 if (e.target !== browseFilesBtn && !browseFilesBtn?.contains(e.target)) {
+                    fileInput.click();
+                }
+            });
+
+            dropzone.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
                     fileInput.click();
                 }
             });
@@ -112,6 +128,7 @@
                 reviewedSkills = [];
                 skillsManuallyEdited = false;
                 lastExtractedTextSnapshot = '';
+                uploadedFileMeta = null;
 
                 const manualBox = document.getElementById('manualResumeInput');
                 if (manualBox) manualBox.value = '';
@@ -134,15 +151,16 @@
         // Process manual pasted text
         if (processManualBtn) {
             processManualBtn.addEventListener('click', async () => {
+                uploadedFileMeta = null;
                 const rawText = document.getElementById('manualResumeInput').value;
-                await analyzeResumeText(rawText, 'resumeAlertBox', isCheckerPage);
+                await analyzeResumeText(rawText, 'resumeAlertBox', isCheckerPage, false);
             });
         }
 
-        // Re-detect skills after text edits
+        // Re-detect skills after text edits (preserve original uploaded filename if present)
         if (rescanSkillsBtn && extractedReviewArea) {
             rescanSkillsBtn.addEventListener('click', async () => {
-                await analyzeResumeText(extractedReviewArea.value, 'globalAnalyzeAlert', true);
+                await analyzeResumeText(extractedReviewArea.value, 'globalAnalyzeAlert', true, true);
             });
         }
 
@@ -183,7 +201,10 @@
                     return;
                 }
                 if (!skillsManuallyEdited && text !== lastExtractedTextSnapshot) {
-                    await analyzeResumeText(text, 'globalAnalyzeAlert', true);
+                    await analyzeResumeText(text, 'globalAnalyzeAlert', true, true);
+                } else if (skillsManuallyEdited && text !== lastExtractedTextSnapshot) {
+                    ResumeApp.showAlert('globalAnalyzeAlert', 'info',
+                        'Your manually confirmed skill selection is active. Click "Re-detect Skills" if you want to refresh skills from your edited text.');
                 }
                 revealStep3();
                 step3Card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -265,6 +286,10 @@
                 return;
             }
 
+            uploadedFileMeta = {
+                filename: data.filename || file.name,
+                fileSizeBytes: data.fileSizeBytes || file.size
+            };
             sessionStorage.setItem('resumeDraft', JSON.stringify(data));
             ResumeApp.showAlert('resumeAlertBox', 'success', data.message || 'Resume extracted successfully.');
 
@@ -286,7 +311,7 @@
         xhr.send(formData);
     }
 
-    async function analyzeResumeText(text, alertTargetId, isCheckerPage) {
+    async function analyzeResumeText(text, alertTargetId, isCheckerPage, preserveUploadedMeta = false) {
         ResumeApp.showAlert(alertTargetId, null, '');
         if (!text || !text.trim()) {
             ResumeApp.showAlert(alertTargetId, 'warning', 'Please enter your resume text before continuing.');
@@ -306,18 +331,27 @@
                 return;
             }
 
-            data.filename = 'pasted-resume.txt';
+            if (preserveUploadedMeta && uploadedFileMeta && uploadedFileMeta.filename) {
+                data.filename = uploadedFileMeta.filename;
+                data.fileSizeBytes = uploadedFileMeta.fileSizeBytes || data.fileSizeBytes;
+            } else {
+                data.filename = 'pasted-resume.txt';
+                uploadedFileMeta = null;
+            }
             sessionStorage.removeItem('resumeMatchResult');
             sessionStorage.setItem('resumeDraft', JSON.stringify(data));
 
             if (isCheckerPage) {
-                showSelectedFile('Manual Text Input', data.fileSizeBytes);
+                showSelectedFile(
+                    uploadedFileMeta ? uploadedFileMeta.filename : 'Manual Text Input',
+                    data.fileSizeBytes
+                );
                 applyExtractedResume(data);
                 revealStep2();
                 ResumeApp.showAlert(alertTargetId, 'success',
                     `Detected ${data.detectedSkills.length} technical skill(s) across ${data.wordCount} words.`);
             } else {
-                window.location.href = '/analyze';
+                window.location.href = '/analyze?draft=1';
             }
         } catch (err) {
             ResumeApp.showAlert(alertTargetId, 'danger', 'Error communicating with the backend processor.');
@@ -371,12 +405,16 @@
                 return;
             }
 
-            showSelectedFile(`sample-${role}-resume.txt`, (sample.resumeText || '').length);
+            uploadedFileMeta = {
+                filename: `sample-${role}-resume.txt`,
+                fileSizeBytes: (sample.resumeText || '').length
+            };
+            showSelectedFile(uploadedFileMeta.filename, uploadedFileMeta.fileSizeBytes);
             document.getElementById('manualResumeInput').value = sample.resumeText || '';
             document.getElementById('jobTitleInput').value = sample.jobTitle || '';
             document.getElementById('jobDescriptionInput').value = sample.jobDescription || '';
 
-            await analyzeResumeText(sample.resumeText, 'resumeAlertBox', true);
+            await analyzeResumeText(sample.resumeText, 'resumeAlertBox', true, true);
             revealStep3();
             await validateJobDescription();
         } catch (err) {

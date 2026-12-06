@@ -37,14 +37,14 @@
                 </div>
             </div>
 
-            <div id="resultsAlertBox" class="mb-3"></div>
+            <div id="resultsAlertBox" class="mb-3" aria-live="polite"></div>
 
             <!-- A. Overall Match Score -->
             <section class="clean-card mb-4">
                 <div class="row align-items-center g-4">
                     <div class="col-md-4 text-center">
                         <div class="score-gauge-wrapper">
-                            <canvas id="combinedGaugeChart"></canvas>
+                            <canvas id="combinedGaugeChart" role="img" aria-label="Overall resume and job match score doughnut chart"></canvas>
                             <div class="score-gauge-center">
                                 <div class="score-gauge-pct" id="combinedScoreValue">0%</div>
                                 <div class="score-gauge-label">Overall Match</div>
@@ -144,7 +144,7 @@
                 <div class="row g-4 align-items-center">
                     <div class="col-lg-5">
                         <div class="chart-box">
-                            <canvas id="skillComparisonChart"></canvas>
+                            <canvas id="skillComparisonChart" role="img" aria-label="Technical skill match comparison bar chart"></canvas>
                         </div>
                     </div>
                     <div class="col-lg-7">

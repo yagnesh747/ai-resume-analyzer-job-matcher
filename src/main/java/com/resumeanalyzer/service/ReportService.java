@@ -453,14 +453,34 @@ public class ReportService {
             for (String word : words) {
                 String candidate = currentLine.isEmpty() ? word : currentLine + " " + word;
                 float width = font.getStringWidth(candidate) / 1000f * fontSize;
-                if (width > maxWidth && !currentLine.isEmpty()) {
-                    result.add(currentLine.toString());
-                    currentLine = new StringBuilder(word);
-                } else if (width > maxWidth) {
-                    result.add(candidate);
-                    currentLine = new StringBuilder();
-                } else {
+                if (width <= maxWidth) {
                     currentLine = new StringBuilder(candidate);
+                    continue;
+                }
+
+                if (!currentLine.isEmpty()) {
+                    result.add(currentLine.toString());
+                    currentLine = new StringBuilder();
+                }
+
+                float wordWidth = font.getStringWidth(word) / 1000f * fontSize;
+                if (wordWidth <= maxWidth) {
+                    currentLine = new StringBuilder(word);
+                } else {
+                    // Split unbroken long URLs or tokens cleanly by rendered character width
+                    StringBuilder chunk = new StringBuilder();
+                    for (int i = 0; i < word.length(); i++) {
+                        char ch = word.charAt(i);
+                        String nextChunk = chunk.toString() + ch;
+                        float nextWidth = font.getStringWidth(nextChunk) / 1000f * fontSize;
+                        if (nextWidth > maxWidth && !chunk.isEmpty()) {
+                            result.add(chunk.toString());
+                            chunk = new StringBuilder().append(ch);
+                        } else {
+                            chunk.append(ch);
+                        }
+                    }
+                    currentLine = chunk;
                 }
             }
             if (!currentLine.isEmpty()) {

@@ -2,6 +2,8 @@ package com.resumeanalyzer.ml;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -22,6 +24,8 @@ import java.util.regex.Pattern;
  */
 @Component
 public class SkillDictionary {
+
+    private static final Logger log = LoggerFactory.getLogger(SkillDictionary.class);
 
     public record SkillDefinition(
             String canonicalName,
@@ -50,8 +54,8 @@ public class SkillDictionary {
                 loadFromStream(is);
                 return;
             }
-        } catch (IOException ignored) {
-            // Fall back to built-in defaults if classpath stream cannot be read
+        } catch (IOException ex) {
+            log.warn("Failed to read skills dictionary from classpath; falling back to built-in defaults.", ex);
         }
         loadDefaults();
     }
@@ -92,6 +96,7 @@ public class SkillDictionary {
                 }
             }
         } catch (IOException ex) {
+            log.warn("Failed to parse skills dictionary stream; using built-in default skill definitions.", ex);
             loadDefaults();
         }
     }
@@ -142,7 +147,12 @@ public class SkillDictionary {
         String rightBoundary = "(?:$|(?![a-z0-9_+#-]|\\.[a-z0-9]))";
 
         if ("spring".equals(normalizedAlias)) {
-            rightBoundary = "(?:$|(?![a-z0-9_+#-]|\\.[a-z0-9])(?!\\s*-?\\s*boot\\b)(?!\\s+(?:20\\d{2}|19\\d{2}|semester|term|quarter|break|cohort|session)\\b))";
+            leftBoundary = "(?:^|(?<![a-z0-9_+#.-])(?<!\\bhot\\s)(?<!\\bpalm\\s)(?<!\\bearly\\s)(?<!\\blate\\s))";
+            rightBoundary = "(?:$|(?![a-z0-9_+#-]|\\.[a-z0-9])"
+                    + "(?!\\s*-?\\s*boot\\b)"
+                    + "(?!\\s*-?\\s*security\\b)"
+                    + "(?!\\s*-?\\s*data\\b)"
+                    + "(?!\\s+(?:20\\d{2}|19\\d{2}|semester|term|quarter|break|cohort|session|internship|hackathon|hiring|drive|edition|campus|season|fest)\\b))";
         }
         return Pattern.compile(leftBoundary + escaped + rightBoundary, Pattern.CASE_INSENSITIVE);
     }

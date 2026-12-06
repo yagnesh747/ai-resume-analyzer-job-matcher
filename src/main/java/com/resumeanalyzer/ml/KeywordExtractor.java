@@ -64,21 +64,36 @@ public class KeywordExtractor {
             Map.entry("html5", "html"),
             Map.entry("css3", "css"),
             Map.entry("debug", "debugging"),
+            Map.entry("debugged", "debugging"),
             Map.entry("troubleshooting", "debugging"),
+            Map.entry("troubleshoot", "debugging"),
             Map.entry("jpa", "hibernate"),
             Map.entry("oops", "oop"),
             Map.entry("algorithms", "dsa"),
-            Map.entry("algorithm", "dsa")
+            Map.entry("algorithm", "dsa"),
+            Map.entry("k8s", "kubernetes")
     );
 
     private static final Set<String> PROTECTED_TECHNICAL_TOKENS = Set.of(
             "java", "core_java", "python", "c", "c++", "c#", "javascript", "typescript", "sql",
-            "oop", "dsa", "problem_solving", "debugging", "html", "css", "react", "angular",
-            "node.js", "express.js", "spring_framework", "spring_boot", "rest_api", "jdbc",
+            "oop", "dsa", "collections_framework", "multithreading", "exception_handling", "problem_solving", "debugging",
+            "html", "css", "react", "angular", "node.js", "express.js", "spring_framework", "spring_boot",
+            "spring_data_jpa", "spring_security", "microservices", "rest_api", "json", "servlets", "jsp", "jdbc",
             "hibernate", ".net", "django", "flask", "fastapi", "mysql", "postgresql", "mongodb",
             "sqlite", "oracle", "machine_learning", "deep_learning", "nlp", "computer_vision", "pandas", "numpy",
-            "scikit-learn", "tensorflow", "pytorch", "git", "github", "maven", "junit",
-            "mockito", "docker", "aws", "linux", "vs_code", "api", "apis"
+            "scikit-learn", "tensorflow", "pytorch", "git", "github", "maven", "gradle", "junit",
+            "mockito", "postman", "docker", "kubernetes", "ci_cd", "aws", "linux", "vs_code", "api", "apis"
+    );
+
+    private static final Set<String> DISPLAY_NOISE_WORDS = Set.of(
+            "built", "developed", "designed", "implemented", "engineered", "created", "assisted",
+            "collaborated", "wrote", "focused", "enthusiast", "application", "applications",
+            "system", "systems", "project", "projects", "solution", "solutions", "module",
+            "modules", "feature", "features", "task", "tasks", "tool", "tools", "technology",
+            "technologies", "fundamental", "fundamentals", "foundation", "principle", "principles",
+            "summary", "education", "certification", "certifications", "academic", "computer",
+            "science", "engineering", "student", "developer", "engineer", "based", "modern",
+            "clean", "scalable", "hands", "end", "via", "also"
     );
 
     private final TextPreprocessor textPreprocessor;
@@ -165,7 +180,8 @@ public class KeywordExtractor {
     }
 
     /**
-     * Extracts the top N frequent meaningful readable keywords from the input text.
+     * Extracts the top N frequent meaningful technical and domain keywords from the input text,
+     * filtering generic resume action verbs so actual domain terminology ranks highest.
      */
     public List<String> extractTopKeywords(String text, int limit) {
         List<String> tokens = tokenizeKeywords(text);
@@ -175,7 +191,12 @@ public class KeywordExtractor {
 
         Map<String, Integer> freq = new LinkedHashMap<>();
         for (String token : tokens) {
-            freq.merge(token, 1, Integer::sum);
+            String canonical = TOKEN_SYNONYMS.getOrDefault(token, token);
+            if (DISPLAY_NOISE_WORDS.contains(token) || DISPLAY_NOISE_WORDS.contains(canonical)) {
+                continue;
+            }
+            int weight = PROTECTED_TECHNICAL_TOKENS.contains(canonical) ? 2 : 1;
+            freq.merge(token, weight, Integer::sum);
         }
 
         return freq.entrySet().stream()

@@ -5,10 +5,12 @@ import com.resumeanalyzer.dto.MatchingResponse;
 import com.resumeanalyzer.exception.ValidationException;
 import com.resumeanalyzer.ml.MatchingEngine;
 import com.resumeanalyzer.preprocessing.TextPreprocessor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * Coordinates input validation and execution of the AI/ML resume-to-job matching engine.
+ * Coordinates input validation, execution of the AI/ML resume-to-job matching engine,
+ * and integrity signing of the returned analysis report payload.
  */
 @Service
 public class MatchingService {
@@ -16,19 +18,33 @@ public class MatchingService {
     private final JobService jobService;
     private final MatchingEngine matchingEngine;
     private final TextPreprocessor textPreprocessor;
+    private final ReportIntegrityService reportIntegrityService;
 
     public MatchingService(
             JobService jobService,
             MatchingEngine matchingEngine,
             TextPreprocessor textPreprocessor
     ) {
+        this(jobService, matchingEngine, textPreprocessor, new ReportIntegrityService());
+    }
+
+    @Autowired
+    public MatchingService(
+            JobService jobService,
+            MatchingEngine matchingEngine,
+            TextPreprocessor textPreprocessor,
+            ReportIntegrityService reportIntegrityService
+    ) {
         this.jobService = jobService;
         this.matchingEngine = matchingEngine;
         this.textPreprocessor = textPreprocessor;
+        this.reportIntegrityService = reportIntegrityService != null
+                ? reportIntegrityService
+                : new ReportIntegrityService();
     }
 
     /**
-     * Validates all inputs and executes the explainable matching pipeline.
+     * Validates all inputs, executes the explainable matching pipeline, and signs the output payload.
      */
     public MatchingResponse analyze(MatchingRequest request) {
         if (request == null) {
@@ -45,13 +61,13 @@ public class MatchingService {
 
         var validatedJob = jobService.validateAndPrepare(request.jobTitle(), request.jobDescription());
 
-        return matchingEngine.analyze(
+        MatchingResponse result = matchingEngine.analyze(
                 validatedJob.jobTitle(),
                 validatedJob.cleanedDescription(),
                 cleanedResume,
                 request.customResumeSkills(),
                 request.customJobSkills()
         );
+        return result.withReportSignature(reportIntegrityService.sign(result));
     }
 }
-

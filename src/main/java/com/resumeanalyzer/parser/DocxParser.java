@@ -1,6 +1,7 @@
 package com.resumeanalyzer.parser;
 
 import com.resumeanalyzer.exception.FileParsingException;
+import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.xwpf.usermodel.IBodyElement;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFHeader;
@@ -27,6 +28,19 @@ import java.util.regex.Pattern;
 public class DocxParser {
 
     private static final Pattern HAS_ALPHANUMERIC = Pattern.compile("[\\p{Alnum}]");
+    private static final double MIN_INFLATE_RATIO = 0.01d;
+    private static final long MAX_ENTRY_SIZE_BYTES = 10L * 1024 * 1024; // 10 MB
+    private static final long MAX_TEXT_SIZE_BYTES = 5L * 1024 * 1024;  // 5 MB
+
+    static {
+        configureZipBombProtection();
+    }
+
+    public static void configureZipBombProtection() {
+        ZipSecureFile.setMinInflateRatio(MIN_INFLATE_RATIO);
+        ZipSecureFile.setMaxEntrySize(MAX_ENTRY_SIZE_BYTES);
+        ZipSecureFile.setMaxTextSize(MAX_TEXT_SIZE_BYTES);
+    }
 
     /**
      * Extracts structured text from DOCX bytes.
@@ -39,6 +53,8 @@ public class DocxParser {
         if (docxBytes == null || docxBytes.length == 0) {
             throw new FileParsingException("The uploaded DOCX file is empty.");
         }
+
+        configureZipBombProtection();
 
         try (InputStream is = new ByteArrayInputStream(docxBytes);
              XWPFDocument document = new XWPFDocument(is)) {

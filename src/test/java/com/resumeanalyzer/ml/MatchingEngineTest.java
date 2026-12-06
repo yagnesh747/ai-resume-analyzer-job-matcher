@@ -401,5 +401,24 @@ class MatchingEngineTest {
         assertTrue(detected.contains("Python"));
         assertTrue(detected.contains("PyTorch"));
     }
+
+    @Test
+    void springFalsePositivesBlockedAndNewJavaBackendSkillsDetected() {
+        String nonFrameworkSpringText = "Attended Spring Hackathon 2025, Spring Internship Drive, and Palm Springs workshop.";
+        List<String> falseSpring = skillExtractor.extractSkills(nonFrameworkSpringText);
+        assertFalse(falseSpring.contains("Spring Framework"),
+                "Seasonal/event 'Spring' phrases must NOT falsely trigger Spring Framework");
+
+        String javaBackendResume = """
+                Core Java developer skilled in Collections Framework, Multithreading, Exception Handling,
+                Servlets, JSP, Spring Security, Spring Data JPA, Microservices, Gradle, Postman, JSON, Kubernetes, CI/CD.
+                """;
+        List<String> extracted = skillExtractor.extractSkills(javaBackendResume);
+        for (String skill : List.of("Java", "Collections Framework", "Multithreading", "Exception Handling",
+                "Servlets", "JSP", "Spring Security", "Spring Data JPA", "Microservices", "Gradle", "Postman",
+                "JSON", "Kubernetes", "CI/CD")) {
+            assertTrue(extracted.contains(skill), "Expected Java backend skill to be extracted: " + skill);
+        }
+    }
 }
 
