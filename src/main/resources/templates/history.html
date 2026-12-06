@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Match History')}"></head>
+<body class="section-light">
+<div th:replace="~{fragments/layout :: navbar('history')}"></div>
+
+<main class="py-5">
+    <div class="container" style="max-width: 1040px;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <span class="badge bg-primary-subtle text-primary mb-1">Privacy-Safe Persistent Analytics</span>
+                <h1 class="h2 fw-bold mb-1">Recent Analysis History</h1>
+                <p class="text-muted small mb-0">
+                    Stores aggregate match scores and skill counts only &mdash; raw resume text, filenames, and personal details are never persisted.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/analyze}" class="btn btn-primary-blue">
+                    <i class="bi bi-plus-circle me-1"></i>New Analysis
+                </a>
+                <button type="button" id="clearHistoryBtn" class="btn btn-outline-danger d-none">
+                    <i class="bi bi-trash3 me-1"></i>Clear History
+                </button>
+            </div>
+        </div>
+
+        <div id="historyAlertBox" class="mb-3" aria-live="polite"></div>
+
+        <div id="historyEmptyState" class="clean-card text-center py-5 d-none">
+            <div class="upload-icon-circle mx-auto mb-3"><i class="bi bi-clock-history"></i></div>
+            <h2 class="h5 fw-bold mb-2">No Saved Match Runs Yet</h2>
+            <p class="text-muted mb-4">Run a resume comparison to track your score progress over time.</p>
+            <a th:href="@{/analyze}" class="btn btn-primary-blue px-4">Go to Resume Checker</a>
+        </div>
+
+        <div id="historyListContainer" class="d-flex flex-column gap-3"></div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/history.js}"></script>
+</body>
+</html>

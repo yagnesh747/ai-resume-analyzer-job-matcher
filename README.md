@@ -182,6 +182,8 @@ ai-resume-analyzer/
 - `org.springframework.boot:spring-boot-starter-web`
 - `org.springframework.boot:spring-boot-starter-thymeleaf`
 - `org.springframework.boot:spring-boot-starter-validation`
+- `org.springframework.boot:spring-boot-starter-data-jpa`
+- `com.h2database:h2` (runtime embedded SQL store for anonymized score history)
 - `org.apache.pdfbox:pdfbox:3.0.3`
 - `org.apache.poi:poi-ooxml:5.3.0`
 - `org.apache.opennlp:opennlp-tools:2.5.1`
@@ -246,6 +248,10 @@ ai-resume-analyzer/
 ### 7. Inspect Skill Dictionary (`GET /api/matching/skills-dictionary`)
 - **Description:** Lists all configured skill categories and canonical skill names from `skills-dictionary.json`.
 
+### 8. Analysis History API (`GET /api/history`, `DELETE /api/history/{id}`, `DELETE /api/history`)
+- **Description:** Lists recent persisted match summaries from the H2/JPA store (top 20 newest-first) and supports deleting individual runs or clearing history.
+- **Privacy Guarantee:** Persists only role title, timestamp, scores, and skill summaries—never raw resume text, filenames, or evidence quotes. Also exposed in the UI at `/history`.
+
 ---
 
 ## 11. Matching Algorithm & Score Calculation
@@ -300,7 +306,7 @@ Synthetic sample resumes and job descriptions for four roles are provided in `sa
 
 ### Privacy Considerations
 - Uploaded resume files are read into memory (`byte[]`) and discarded after the HTTP request finishes.
-- No database or disk storage is used for candidate resumes.
+- Only anonymized match metrics (job title, score percentages, skill summaries) are persisted via Spring Data JPA/H2; raw resume text, filenames, and quoted evidence snippets are never stored in the database.
 - Resume text is never logged or transmitted to external third-party AI APIs.
 
 ### Limitations

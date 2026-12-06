@@ -28,6 +28,12 @@ public class PageController {
         return "results";
     }
 
+    @GetMapping("/history")
+    public String history(Model model) {
+        model.addAttribute("activePage", "history");
+        return "history";
+    }
+
     @GetMapping("/about")
     public String about(Model model) {
         model.addAttribute("activePage", "about");

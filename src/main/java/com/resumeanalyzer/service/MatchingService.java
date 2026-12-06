@@ -19,13 +19,23 @@ public class MatchingService {
     private final MatchingEngine matchingEngine;
     private final TextPreprocessor textPreprocessor;
     private final ReportIntegrityService reportIntegrityService;
+    private final AnalysisHistoryService analysisHistoryService;
 
     public MatchingService(
             JobService jobService,
             MatchingEngine matchingEngine,
             TextPreprocessor textPreprocessor
     ) {
-        this(jobService, matchingEngine, textPreprocessor, new ReportIntegrityService());
+        this(jobService, matchingEngine, textPreprocessor, new ReportIntegrityService(), null);
+    }
+
+    public MatchingService(
+            JobService jobService,
+            MatchingEngine matchingEngine,
+            TextPreprocessor textPreprocessor,
+            ReportIntegrityService reportIntegrityService
+    ) {
+        this(jobService, matchingEngine, textPreprocessor, reportIntegrityService, null);
     }
 
     @Autowired
@@ -33,7 +43,8 @@ public class MatchingService {
             JobService jobService,
             MatchingEngine matchingEngine,
             TextPreprocessor textPreprocessor,
-            ReportIntegrityService reportIntegrityService
+            ReportIntegrityService reportIntegrityService,
+            AnalysisHistoryService analysisHistoryService
     ) {
         this.jobService = jobService;
         this.matchingEngine = matchingEngine;
@@ -41,10 +52,12 @@ public class MatchingService {
         this.reportIntegrityService = reportIntegrityService != null
                 ? reportIntegrityService
                 : new ReportIntegrityService();
+        this.analysisHistoryService = analysisHistoryService;
     }
 
     /**
-     * Validates all inputs, executes the explainable matching pipeline, and signs the output payload.
+     * Validates all inputs, executes the explainable matching pipeline, signs the payload,
+     * and records an anonymized summary in analysis history if persistence is configured.
      */
     public MatchingResponse analyze(MatchingRequest request) {
         if (request == null) {
@@ -68,6 +81,10 @@ public class MatchingService {
                 request.customResumeSkills(),
                 request.customJobSkills()
         );
-        return result.withReportSignature(reportIntegrityService.sign(result));
+        MatchingResponse signedResult = result.withReportSignature(reportIntegrityService.sign(result));
+        if (analysisHistoryService != null) {
+            analysisHistoryService.recordAnalysis(signedResult);
+        }
+        return signedResult;
     }
 }
