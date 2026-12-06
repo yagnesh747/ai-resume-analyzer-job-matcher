@@ -318,9 +318,4 @@ mvn test
 
 ---
 
-## 16. Team Information
-
-- **Project Track:** WeIntern Minor Project — Project 04
-- **Title:** AI Resume Analyzer and Job Matcher
-- **Role / Contributors:** Full-Stack Java & AI/ML Development Team
 
