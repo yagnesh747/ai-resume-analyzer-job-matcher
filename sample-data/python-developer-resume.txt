@@ -1,0 +1,24 @@
+Meera Nair
+Python & Backend Developer
+Email: meera.nair.demo@example.com | Location: Pune, India
+
+SUMMARY
+Python Developer focused on data pipelines, backend automation, and RESTful web services with strong database and Linux skills.
+
+TECHNICAL SKILLS
+- Languages: Python, SQL, C++, JavaScript
+- Web & APIs: REST APIs, HTML, CSS
+- Data & ML: Pandas, NumPy, Scikit-learn
+- Databases: PostgreSQL, SQLite, MySQL
+- Tools: Git, GitHub, Linux, Docker, VS Code
+
+PROJECTS & EXPERIENCE
+Python Developer - DataFlow Analytics (2022 - Present)
+- Engineered ETL pipelines in Python using Pandas and NumPy to process 500k+ daily records.
+- Built REST APIs to expose analytics metrics backed by PostgreSQL and SQLite.
+- Packaged data ingestion services using Docker containers on Linux.
+
+Software Intern - CivicTech Labs (2021 - 2022)
+- Developed automated reporting scripts in Python and MySQL.
+- Built prototype classification models with Scikit-learn and maintained repositories on GitHub.
+

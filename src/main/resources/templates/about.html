@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('About')}"></head>
+<body class="section-light">
+<div th:replace="~{fragments/layout :: navbar('about')}"></div>
+
+<main class="py-5">
+    <div class="container" style="max-width: 980px;">
+        <div class="mb-4">
+            <h1 class="h2 fw-bold mb-1">About ResumeAI</h1>
+            <p class="text-muted mb-0">Learn how our AI Resume Analyzer and Job Matcher works, how scores are calculated, and how your privacy is protected.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="clean-card h-100">
+                    <h2 class="h5 fw-bold mb-3"><i class="bi bi-compass text-primary me-2"></i>Project Overview</h2>
+                    <p class="text-body small mb-3">
+                        <strong>ResumeAI (AI Resume Analyzer and Job Matcher)</strong> is a WeIntern Minor Project built with
+                        Java 21 and Spring Boot. It helps job seekers review how closely their resume aligns with a specific
+                        job description using transparent NLP techniques.
+                    </p>
+                    <ul class="small text-body mb-0">
+                        <li class="mb-1">Extracts text cleanly from PDF and DOCX resumes up to 5 MB.</li>
+                        <li class="mb-1">Allows candidates to review and edit extracted text and skills before scoring.</li>
+                        <li>Provides supporting evidence snippets and downloadable PDF reports.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="clean-card h-100">
+                    <h2 class="h5 fw-bold mb-3"><i class="bi bi-calculator text-primary me-2"></i>Scoring Methodology</h2>
+                    <div class="p-3 rounded-3 bg-light border font-monospace small mb-3">
+                        <div><strong>Skill Match</strong> = (Matched JD Skills / Total JD Skills) &times; 100</div>
+                        <div class="mt-2"><strong>Text Similarity</strong> = TF-IDF Cosine Similarity &times; 100</div>
+                        <div class="mt-2 text-primary"><strong>Overall Match</strong> = (Skill Match &times; 0.70) + (Text Similarity &times; 0.30)</div>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        Boundary-safe regex rules ensure terms like <code>C</code> do not falsely match inside <code>CSS</code>,
+                        <code>C++</code>, <code>C#</code>, or <code>Docker</code>.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="clean-card h-100">
+                    <h2 class="h5 fw-bold mb-3"><i class="bi bi-shield-lock text-success me-2"></i>Privacy &amp; Limitations</h2>
+                    <ul class="small text-body mb-0">
+                        <li class="mb-2"><strong>Zero Permanent Storage:</strong> Uploaded resumes are processed in RAM and never saved to disk or a database.</li>
+                        <li class="mb-2"><strong>No Third-Party AI APIs:</strong> All parsing, skill extraction, and TF-IDF computations run locally on the server.</li>
+                        <li class="mb-2"><strong>Scanned PDFs:</strong> Image-only PDFs without embedded text require manual text pasting.</li>
+                        <li><strong>Not a Hiring Predictor:</strong> Scores measure textual and keyword alignment only and never predict interview or hiring outcomes.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="clean-card h-100">
+                    <h2 class="h5 fw-bold mb-3"><i class="bi bi-stack text-primary me-2"></i>Technology Stack</h2>
+                    <div class="row g-2 small">
+                        <div class="col-6"><div class="p-2 rounded bg-light border"><strong>Backend:</strong> Java 21, Spring Boot</div></div>
+                        <div class="col-6"><div class="p-2 rounded bg-light border"><strong>Frontend:</strong> Bootstrap 5, Chart.js</div></div>
+                        <div class="col-6"><div class="p-2 rounded bg-light border"><strong>PDF:</strong> Apache PDFBox 3</div></div>
+                        <div class="col-6"><div class="p-2 rounded bg-light border"><strong>DOCX:</strong> Apache POI 5</div></div>
+                        <div class="col-6"><div class="p-2 rounded bg-light border"><strong>NLP:</strong> Apache OpenNLP, TF-IDF</div></div>
+                        <div class="col-6"><div class="p-2 rounded bg-light border"><strong>Testing:</strong> JUnit 5, Mockito</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

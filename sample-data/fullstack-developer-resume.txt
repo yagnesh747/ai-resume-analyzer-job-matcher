@@ -1,0 +1,23 @@
+Rohan Verma
+Full Stack Web Developer
+Email: rohan.verma.demo@example.com | Location: Hyderabad, India
+
+SUMMARY
+Full Stack Developer skilled in modern JavaScript/TypeScript frontends and Node.js/Express.js backend services.
+
+TECHNICAL SKILLS
+- Languages: JavaScript, TypeScript, SQL, HTML, CSS
+- Frontend: React, Angular, HTML, CSS
+- Backend: Node.js, Express.js, REST APIs
+- Databases: MongoDB, PostgreSQL, MySQL
+- Tools: Git, GitHub, Docker, VS Code
+
+EXPERIENCE
+Full Stack Developer - ShopSphere Digital (2023 - Present)
+- Built responsive e-commerce dashboards using React, TypeScript, HTML, and CSS.
+- Implemented Node.js and Express.js REST APIs integrated with MongoDB and PostgreSQL.
+- Managed source code with Git and GitHub and containerized local environments with Docker.
+
+Web Developer Intern - PixelCraft Studio (2022)
+- Created single-page components with Angular and styled responsive layouts using CSS.
+

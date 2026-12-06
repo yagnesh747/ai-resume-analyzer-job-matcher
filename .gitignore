@@ -1,0 +1,32 @@
+# Build outputs & compiled artifacts
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+uploads/
+tmp/
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+
+# IDE & OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Maven wrapper jar exception if added later
+!.mvn/wrapper/maven-wrapper.jar
+
+# Generated personal reports (keep placeholder only)
+reports/*.pdf
+!reports/.gitkeep

@@ -1,0 +1,20 @@
+Aarav Sharma
+Java Developer
+Email: aarav.sharma.demo@example.com | Location: Bengaluru, India
+
+SUMMARY
+Java Developer with hands-on project and internship experience building Spring Boot RESTful services, SQL/MySQL database queries, and responsive HTML/CSS/JavaScript modules.
+
+TECHNICAL SKILLS
+- Languages: Core Java, SQL, JavaScript, HTML, CSS
+- Core Concepts: Object-Oriented Programming (OOP), Data Structures and Algorithms (DSA), Debugging
+- Frameworks & Tools: Spring Boot, REST APIs, MySQL, Git, GitHub, Maven
+
+EXPERIENCE & PROJECTS
+Backend Developer Intern - FinLedger Tech (2024 - Present)
+- Developed Spring Boot REST APIs and Core Java business services with Maven build automation.
+- Wrote MySQL database queries while debugging SQL query performance bottlenecks.
+- Collaborated through Git and GitHub pull requests and assisted with HTML, CSS, and JavaScript admin dashboards.
+
+EDUCATION
+B.Tech in Computer Science and Engineering (2024)

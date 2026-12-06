@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar('home')}"></div>
+
+<main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7 text-center text-lg-start">
+                    <div class="privacy-pill mb-3">
+                        <i class="bi bi-shield-lock-fill text-primary"></i>
+                        <span>In-memory analysis &bull; Your resume is never stored or shared</span>
+                    </div>
+                    <h1 class="hero-title mb-3">Check Your Resume. Improve Your Job Match.</h1>
+                    <p class="hero-subtitle mx-lg-0 mb-4">
+                        Upload your resume and compare it with your target job description to discover matching skills,
+                        missing keywords and opportunities to improve.
+                    </p>
+                    <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3 mb-3">
+                        <a href="#upload-section" class="btn btn-primary-blue btn-lg px-4">
+                            <i class="bi bi-cloud-arrow-up me-2"></i>Upload Your Resume
+                        </a>
+                        <a th:href="@{/analyze}" class="btn btn-outline-blue btn-lg px-4">
+                            Open Resume Checker
+                        </a>
+                    </div>
+                    <p class="small text-muted mb-0">
+                        <i class="bi bi-check2-circle text-success me-1"></i>
+                        Supports PDF &amp; DOCX up to 5 MB &bull; Career-support indicator (not a hiring predictor)
+                    </p>
+                </div>
+
+                <!-- Clean Resume Analysis Visual Illustration -->
+                <div class="col-lg-5">
+                    <div class="clean-card p-4" style="background-color: #f8fafc;">
+                        <svg viewBox="0 0 380 260" class="w-100 h-auto" role="img" aria-label="Resume match preview visual">
+                            <rect x="14" y="14" width="230" height="232" rx="14" fill="#FFFFFF" stroke="#DBE4F0" stroke-width="1.5"/>
+                            <rect x="34" y="34" width="90" height="12" rx="6" fill="#1D63DC"/>
+                            <rect x="34" y="56" width="140" height="8" rx="4" fill="#CBD5E1"/>
+                            <rect x="34" y="84" width="188" height="8" rx="4" fill="#E2E8F0"/>
+                            <rect x="34" y="100" width="170" height="8" rx="4" fill="#E2E8F0"/>
+                            <rect x="34" y="116" width="150" height="8" rx="4" fill="#E2E8F0"/>
+                            <rect x="34" y="146" width="56" height="22" rx="11" fill="#ECFDF5" stroke="#A7F3D0"/>
+                            <rect x="98" y="146" width="66" height="22" rx="11" fill="#ECFDF5" stroke="#A7F3D0"/>
+                            <rect x="34" y="176" width="74" height="22" rx="11" fill="#EFF6FF" stroke="#BFDBFE"/>
+                            <rect x="116" y="176" width="68" height="22" rx="11" fill="#FFFBEB" stroke="#FDE68A"/>
+                            <rect x="34" y="212" width="160" height="8" rx="4" fill="#E2E8F0"/>
+
+                            <!-- Floating Score Card -->
+                            <rect x="205" y="42" width="160" height="136" rx="16" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+                            <circle cx="285" cy="96" r="34" fill="none" stroke="#E2E8F0" stroke-width="8"/>
+                            <circle cx="285" cy="96" r="34" fill="none" stroke="#1D63DC" stroke-width="8" stroke-dasharray="178 214" stroke-linecap="round" transform="rotate(-90 285 96)"/>
+                            <text x="285" y="102" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#0F172A">84%</text>
+                            <text x="285" y="150" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#334155">Skill &amp; Text Match</text>
+                            <text x="285" y="164" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" fill="#64748B">Explainable Report</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Prominent Resume Upload Card Section -->
+    <section id="upload-section" class="section-light py-5">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h2 class="h3 fw-bold mb-2">Start Your Resume Check</h2>
+                <p class="text-muted mb-0">Upload your resume file or paste your text to extract skills and compare against a job description.</p>
+            </div>
+
+            <div class="upload-card-shell">
+                <!-- Upload / Paste Mode Switch -->
+                <div id="homeUploadMode">
+                    <div id="dropzone" class="dropzone-box mb-3">
+                        <input type="file" id="resumeFileInput" accept=".pdf,.docx" class="d-none">
+                        <div class="upload-icon-circle">
+                            <i class="bi bi-cloud-arrow-up-fill"></i>
+                        </div>
+                        <h3 class="h5 fw-bold mb-1">Drag and drop your resume here</h3>
+                        <p class="text-muted small mb-3">Supported formats: PDF (.pdf) or Word (.docx) &bull; Maximum file size: 5 MB</p>
+                        <button type="button" id="browseFilesBtn" class="btn btn-primary-blue px-4">
+                            <i class="bi bi-folder2-open me-2"></i>Browse Files
+                        </button>
+                    </div>
+
+                    <div class="text-center mb-2">
+                        <button type="button" id="showPasteModeBtn" class="btn btn-link text-decoration-none fw-semibold small">
+                            Or paste your resume text <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="homePasteMode" class="d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label for="manualResumeInput" class="form-label fw-semibold mb-0">Paste Your Resume Text</label>
+                        <button type="button" id="showUploadModeBtn" class="btn btn-link btn-sm text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i>Back to file upload
+                        </button>
+                    </div>
+                    <textarea id="manualResumeInput" class="form-control mb-3" rows="6"
+                              placeholder="Paste your resume summary, technical skills, projects, and experience..."></textarea>
+                    <div class="d-flex justify-content-end">
+                        <button type="button" id="processManualTextBtn" class="btn btn-primary-blue">
+                            Extract Skills &amp; Continue <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upload Progress Bar -->
+                <div id="uploadProgressWrapper" class="mt-3 d-none">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Uploading &amp; extracting text...</span>
+                        <span id="uploadProgressPct">0%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary"
+                             role="progressbar" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Selected File Details -->
+                <div id="selectedFileCard" class="selected-file-bar mt-3 d-none">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 bg-white border p-2 text-primary fs-4 lh-1">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold small" id="selectedFileName">resume.pdf</div>
+                                <div class="text-muted" style="font-size: 0.8rem;" id="selectedFileSize">0 KB</div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" id="removeFileBtn" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash3 me-1"></i>Remove file
+                            </button>
+                            <a th:href="@{/analyze}" id="homeContinueBtn" class="btn btn-primary-blue btn-sm d-none">
+                                Continue to Review <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="resumeAlertBox" class="mt-3"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works (3 Steps) -->
+    <section id="how-it-works" class="py-5 bg-white">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-2">Simple 3-Step Workflow</span>
+                <h2 class="h3 fw-bold mb-2">How It Works</h2>
+                <p class="text-muted mb-0">From resume upload to an explainable matching report in seconds.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="soft-card h-100">
+                        <div class="how-step-num">1</div>
+                        <h3 class="h5 fw-bold mb-2">Upload your resume</h3>
+                        <p class="text-muted small mb-0">
+                            Upload a PDF or DOCX resume (up to 5 MB) or paste your text directly. Your file is validated and
+                            extracted strictly in memory without permanent storage.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="soft-card h-100">
+                        <div class="how-step-num">2</div>
+                        <h3 class="h5 fw-bold mb-2">Add your target job description</h3>
+                        <p class="text-muted small mb-0">
+                            Review and refine your extracted resume text and detected skills, then paste your target job title
+                            and job description to run the matcher.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="soft-card h-100">
+                        <div class="how-step-num">3</div>
+                        <h3 class="h5 fw-bold mb-2">Review your matching report</h3>
+                        <p class="text-muted small mb-0">
+                            Inspect your Overall Match Score, matched skills with supporting resume evidence, missing keywords,
+                            evidence-based suggestions, and download a PDF report.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust & Transparency Strip -->
+    <section class="section-light py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="soft-card h-100">
+                        <div class="text-primary fs-4 mb-2"><i class="bi bi-check2-square"></i></div>
+                        <h3 class="h6 fw-bold">Boundary-Safe Skill Detection</h3>
+                        <p class="text-muted small mb-0">
+                            Recognizes technical aliases like <code>JS</code>, <code>NodeJS</code>, and <code>Sklearn</code> while
+                            preventing false substring matches like matching <code>C</code> inside <code>CSS</code>.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="soft-card h-100">
+                        <div class="text-success fs-4 mb-2"><i class="bi bi-bar-chart-steps"></i></div>
+                        <h3 class="h6 fw-bold">Transparent 70/30 Formula</h3>
+                        <p class="text-muted small mb-0">
+                            Combines technical skill overlap (70% weight) with TF-IDF Cosine Similarity (30% weight) and
+                            shows both individual components clearly.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="soft-card h-100">
+                        <div class="text-primary fs-4 mb-2"><i class="bi bi-shield-check"></i></div>
+                        <h3 class="h6 fw-bold">Ethical &amp; Privacy-First</h3>
+                        <p class="text-muted small mb-0">
+                            Resumes stay in memory only. Suggestions never recommend fabricating skills and clearly label
+                            unmatched terms as <em>Not detected in the supplied text</em>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/analyze.js}"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+Role: AI / Machine Learning Engineer (NLP)
+
+Job Description:
+We seek an AI/ML Engineer to design NLP pipelines and predictive models.
+
+Required Skills & Qualifications:
+- Strong Python and SQL programming skills.
+- Proven experience in Machine Learning, Deep Learning, and NLP.
+- Proficiency with Pandas, NumPy, Scikit-learn, TensorFlow, and PyTorch.
+- Experience deploying ML services using Docker, Git, GitHub, Linux, and AWS.
+- Exposure to REST APIs for serving model predictions is a plus.
+

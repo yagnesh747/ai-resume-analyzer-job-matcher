@@ -1,0 +1,103 @@
+{
+  "categories": [
+    {
+      "name": "Programming Languages",
+      "skills": [
+        { "name": "Java", "aliases": ["java", "core java", "java se", "j2se", "java 21", "java 17", "java 11", "java 8", "jdk", "j2ee", "jakarta ee"] },
+        { "name": "Python", "aliases": ["python", "python3", "py"] },
+        { "name": "C", "aliases": ["c"] },
+        { "name": "C++", "aliases": ["c++", "cpp", "c plus plus"] },
+        { "name": "C#", "aliases": ["c#", "csharp", "c-sharp"] },
+        { "name": "JavaScript", "aliases": ["javascript", "js", "ecmascript", "es6"] },
+        { "name": "TypeScript", "aliases": ["typescript", "ts"] },
+        { "name": "SQL", "aliases": ["sql", "t-sql", "pl/sql", "structured query language"] }
+      ]
+    },
+    {
+      "name": "CS Fundamentals & Engineering",
+      "skills": [
+        {
+          "name": "Object-Oriented Programming (OOP)",
+          "aliases": ["object-oriented programming (oop)", "object-oriented programming", "object oriented programming", "oops", "oop"]
+        },
+        {
+          "name": "Data Structures and Algorithms (DSA)",
+          "aliases": ["data structures and algorithms (dsa)", "data structures and algorithms", "data structures & algorithms", "data structures", "algorithms", "dsa"]
+        },
+        { "name": "Problem-solving", "aliases": ["problem-solving", "problem solving", "analytical problem solving"] },
+        { "name": "Debugging", "aliases": ["debugging", "debug", "troubleshooting"] }
+      ]
+    },
+    {
+      "name": "Web & Backend Development",
+      "skills": [
+        { "name": "HTML", "aliases": ["html", "html5"] },
+        { "name": "CSS", "aliases": ["css", "css3"] },
+        { "name": "React", "aliases": ["react", "reactjs", "react.js"] },
+        { "name": "Angular", "aliases": ["angular", "angularjs"] },
+        { "name": "Node.js", "aliases": ["node.js", "nodejs", "node js"] },
+        { "name": "Express.js", "aliases": ["express.js", "expressjs", "express js"] },
+        { "name": "Spring Framework", "aliases": ["spring framework", "spring mvc", "spring"] },
+        { "name": "Spring Boot", "aliases": ["spring boot", "springboot", "spring-boot"] },
+        {
+          "name": "REST APIs",
+          "aliases": [
+            "rest apis",
+            "rest api",
+            "restful apis",
+            "restful api",
+            "restful services",
+            "restful service",
+            "restful web services",
+            "rest services",
+            "rest service"
+          ]
+        },
+        { "name": "JDBC", "aliases": ["jdbc", "java database connectivity"] },
+        { "name": "Hibernate", "aliases": ["hibernate", "hibernate orm", "jpa"] },
+        { "name": ".NET", "aliases": [".net", "dotnet", "asp.net", ".net core", "asp.net core"] },
+        { "name": "Django", "aliases": ["django"] },
+        { "name": "Flask", "aliases": ["flask"] },
+        { "name": "FastAPI", "aliases": ["fastapi", "fast api"] }
+      ]
+    },
+    {
+      "name": "Databases",
+      "skills": [
+        { "name": "MySQL", "aliases": ["mysql"] },
+        { "name": "PostgreSQL", "aliases": ["postgresql", "postgres"] },
+        { "name": "MongoDB", "aliases": ["mongodb", "mongo"] },
+        { "name": "SQLite", "aliases": ["sqlite", "sqlite3"] },
+        { "name": "Oracle", "aliases": ["oracle", "oracle db", "oracle database"] }
+      ]
+    },
+    {
+      "name": "AI/ML",
+      "skills": [
+        { "name": "Machine Learning", "aliases": ["machine learning", "ml"] },
+        { "name": "Deep Learning", "aliases": ["deep learning", "dl"] },
+        { "name": "NLP", "aliases": ["nlp", "natural language processing"] },
+        { "name": "Computer Vision", "aliases": ["computer vision", "opencv"] },
+        { "name": "Pandas", "aliases": ["pandas"] },
+        { "name": "NumPy", "aliases": ["numpy"] },
+        { "name": "Scikit-learn", "aliases": ["scikit-learn", "sklearn", "scikit learn"] },
+        { "name": "TensorFlow", "aliases": ["tensorflow", "tf"] },
+        { "name": "PyTorch", "aliases": ["pytorch", "torch"] }
+      ]
+    },
+    {
+      "name": "Tools, Build & Testing",
+      "skills": [
+        { "name": "Git", "aliases": ["git"] },
+        { "name": "GitHub", "aliases": ["github"] },
+        { "name": "Maven", "aliases": ["maven", "apache maven"] },
+        { "name": "JUnit", "aliases": ["junit", "junit 5", "junit5", "junit 4"] },
+        { "name": "Mockito", "aliases": ["mockito"] },
+        { "name": "Docker", "aliases": ["docker", "dockerfile", "docker compose"] },
+        { "name": "AWS", "aliases": ["aws", "amazon web services"] },
+        { "name": "Linux", "aliases": ["linux", "ubuntu", "centos", "debian"] },
+        { "name": "VS Code", "aliases": ["vs code", "vscode", "visual studio code"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+Ananya Iyer
+AI/ML Engineer
+Email: ananya.iyer.demo@example.com | Location: Chennai, India
+
+SUMMARY
+Machine Learning and NLP Engineer experienced in building text classification, semantic similarity, and predictive modeling pipelines in Python.
+
+TECHNICAL SKILLS
+- Programming: Python, SQL, C++
+- AI / Machine Learning: Machine Learning, Deep Learning, NLP, Pandas, NumPy, Scikit-learn, TensorFlow, PyTorch
+- Databases & Tools: PostgreSQL, SQLite, Git, GitHub, Docker, Linux, AWS, VS Code
+
+EXPERIENCE
+ML Engineer - CogniText Labs (2023 - Present)
+- Built NLP document similarity and TF-IDF pipelines using Python, Scikit-learn, Pandas, and NumPy.
+- Trained Deep Learning text encoders with PyTorch and TensorFlow for multi-label classification.
+- Deployed inference microservices inside Docker containers on AWS Linux instances.
+
+Data Science Trainee - InsightGrid (2022 - 2023)
+- Performed feature engineering in Python, SQL, and PostgreSQL, tracked experiments with Git and GitHub.
+

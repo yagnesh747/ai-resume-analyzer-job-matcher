@@ -1,0 +1,12 @@
+Role: Java Developer
+
+About the Role:
+We are seeking a Java Developer to design, build, and maintain backend modules, database integrations, and web interfaces with strong problem-solving and debugging skills.
+
+Required Technical Skills:
+- Strong foundation in Core Java, Object-Oriented Programming (OOP), and Data Structures and Algorithms (DSA).
+- Experience with Spring Boot and REST APIs (RESTful Services).
+- Proficiency in SQL and MySQL, plus familiarity with JDBC and Hibernate.
+- Frontend fundamentals: HTML, CSS, and JavaScript.
+- Version control, build, and testing: Git, GitHub, Maven, and JUnit.
+- Strong analytical problem-solving and debugging abilities.

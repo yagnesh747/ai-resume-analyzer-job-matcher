@@ -1,0 +1,9 @@
+Role: Full Stack Developer (React & Node.js)
+
+Requirements:
+- Strong expertise in JavaScript, TypeScript, HTML, and CSS.
+- Experience building SPAs with React (or Angular).
+- Backend API development using Node.js, Express.js, and REST APIs.
+- Working knowledge of MongoDB, PostgreSQL, and SQL.
+- Familiarity with Git, GitHub, Docker, and AWS cloud deployments.
+

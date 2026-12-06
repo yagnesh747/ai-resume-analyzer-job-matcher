@@ -1,0 +1,9 @@
+Role: Python Backend & Automation Developer
+
+Responsibilities:
+- Build reliable backend services and REST APIs using Python.
+- Write efficient SQL queries for PostgreSQL and MySQL databases.
+- Process structured datasets using Pandas and NumPy.
+- Containerize applications with Docker and deploy on AWS Linux instances.
+- Collaborate using Git and GitHub workflows.
+

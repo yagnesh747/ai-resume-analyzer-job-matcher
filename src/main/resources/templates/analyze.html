@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Resume Checker')}"></head>
+<body class="section-light">
+<div th:replace="~{fragments/layout :: navbar('analyze')}"></div>
+
+<main class="py-5">
+    <div class="container" style="max-width: 960px;">
+        <!-- Page Title & Stepper -->
+        <div class="text-center mb-4">
+            <h1 class="h2 fw-bold mb-2">Resume Checker &amp; Job Matcher</h1>
+            <p class="text-muted mb-3">Follow the three simple steps below to analyze your resume against a target job description.</p>
+
+            <div class="checker-stepper mb-3">
+                <div id="stepBadge1" class="stepper-item active">
+                    <span class="stepper-num"><span>1</span></span>
+                    <span>Upload Resume</span>
+                </div>
+                <div id="stepBadge2" class="stepper-item">
+                    <span class="stepper-num"><span>2</span></span>
+                    <span>Review Text &amp; Skills</span>
+                </div>
+                <div id="stepBadge3" class="stepper-item">
+                    <span class="stepper-num"><span>3</span></span>
+                    <span>Job Description</span>
+                </div>
+            </div>
+
+            <!-- Sample Quick-Fill for Demo -->
+            <div class="d-flex flex-wrap justify-content-center align-items-center gap-2">
+                <span class="small text-muted fw-semibold">Try sample data:</span>
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill sample-btn" data-role="java">Java Developer</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill sample-btn" data-role="python">Python Developer</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill sample-btn" data-role="fullstack">Full Stack</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill sample-btn" data-role="aiml">AI/ML Engineer</button>
+            </div>
+        </div>
+
+        <div id="globalAnalyzeAlert" class="mb-4"></div>
+
+        <!-- STEP 1: Resume Upload Card -->
+        <section id="step1Card" class="clean-card mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <span class="badge bg-primary-subtle text-primary mb-1">Step 1 of 3</span>
+                    <h2 class="h4 fw-bold mb-0">Upload Your Resume</h2>
+                </div>
+                <span class="small text-muted">PDF or DOCX &bull; Max 5 MB</span>
+            </div>
+
+            <div id="checkerUploadMode">
+                <div id="dropzone" class="dropzone-box mb-3">
+                    <input type="file" id="resumeFileInput" accept=".pdf,.docx" class="d-none">
+                    <div class="upload-icon-circle">
+                        <i class="bi bi-cloud-arrow-up-fill"></i>
+                    </div>
+                    <h3 class="h5 fw-bold mb-1">Drag &amp; drop your resume here</h3>
+                    <p class="text-muted small mb-3">Your file is processed in memory and never saved to disk.</p>
+                    <button type="button" id="browseFilesBtn" class="btn btn-primary-blue px-4">
+                        <i class="bi bi-folder2-open me-2"></i>Browse Files
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <button type="button" id="showPasteModeBtn" class="btn btn-link text-decoration-none fw-semibold small">
+                        Or paste your resume text <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="checkerPasteMode" class="d-none">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label for="manualResumeInput" class="form-label fw-semibold mb-0">Paste Your Resume Text</label>
+                    <button type="button" id="showUploadModeBtn" class="btn btn-link btn-sm text-decoration-none">
+                        <i class="bi bi-arrow-left me-1"></i>Back to file upload
+                    </button>
+                </div>
+                <textarea id="manualResumeInput" class="form-control mb-3" rows="6"
+                          placeholder="Paste your resume text here..."></textarea>
+                <button type="button" id="processManualTextBtn" class="btn btn-primary-blue">
+                    Extract &amp; Review Text <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </div>
+
+            <!-- Upload Progress -->
+            <div id="uploadProgressWrapper" class="mt-3 d-none">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                    <span>Uploading &amp; extracting text...</span>
+                    <span id="uploadProgressPct">0%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary"
+                         role="progressbar" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Selected File Bar -->
+            <div id="selectedFileCard" class="selected-file-bar mt-3 d-none">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-3 bg-white border p-2 text-primary fs-4 lh-1">
+                            <i class="bi bi-file-earmark-check"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold small" id="selectedFileName">resume.pdf</div>
+                            <div class="text-muted" style="font-size: 0.8rem;" id="selectedFileSize">0 KB</div>
+                        </div>
+                    </div>
+                    <button type="button" id="removeFileBtn" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash3 me-1"></i>Remove file
+                    </button>
+                </div>
+            </div>
+
+            <div id="resumeAlertBox" class="mt-3"></div>
+        </section>
+
+        <!-- STEP 2: Resume Text Review -->
+        <section id="step2Card" class="clean-card mb-4 d-none">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <span class="badge bg-primary-subtle text-primary mb-1">Step 2 of 3</span>
+                    <h2 class="h4 fw-bold mb-0">Review Extracted Text &amp; Skills</h2>
+                </div>
+                <button type="button" id="rescanSkillsBtn" class="btn btn-outline-blue btn-sm">
+                    <i class="bi bi-arrow-repeat me-1"></i>Re-detect Skills
+                </button>
+            </div>
+            <p class="text-muted small mb-3">
+                Detected exclusively from your supplied resume text (never inferred from a job description). You can edit the text or manually add/remove skills before continuing.
+            </p>
+
+            <div class="mb-4">
+                <label for="extractedTextReview" class="form-label fw-semibold small">
+                    Extracted Resume Text <span id="reviewTextStats" class="text-muted fw-normal ms-1">(0 words)</span>
+                </label>
+                <textarea id="extractedTextReview" class="form-control" rows="8"
+                          style="font-size: 0.9rem;"
+                          placeholder="Extracted resume text will appear here..."></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold small">Detected Technical Skills</label>
+                <div id="reviewedSkillsContainer" class="p-3 rounded-3 border bg-light mb-2" style="min-height: 76px;">
+                    <span class="text-muted small">No skills detected yet.</span>
+                </div>
+
+                <div class="input-group input-group-sm" style="max-width: 420px;">
+                    <input type="text" id="addCustomSkillInput" class="form-control"
+                           placeholder="Add a skill (e.g., Spring Boot, Docker)">
+                    <button type="button" id="addCustomSkillBtn" class="btn btn-outline-blue">
+                        <i class="bi bi-plus-lg me-1"></i>Add Skill
+                    </button>
+                </div>
+                <div class="form-text">Click <code>&times;</code> to remove any incorrect skill or add one manually.</div>
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <button type="button" id="continueToJobBtn" class="btn btn-primary-blue px-4">
+                    Continue <i class="bi bi-arrow-down-circle ms-2"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 3: Target Job Description -->
+        <section id="step3Card" class="clean-card d-none">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <span class="badge bg-primary-subtle text-primary mb-1">Step 3 of 3</span>
+                    <h2 class="h4 fw-bold mb-0">Enter Target Job Description</h2>
+                </div>
+                <button type="button" id="validateJobBtn" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-search me-1"></i>Preview JD Skills
+                </button>
+            </div>
+            <p class="text-muted small mb-3">
+                Provide the job title and full requirements/responsibilities from the job posting you want to compare against.
+            </p>
+
+            <div class="mb-3">
+                <label for="jobTitleInput" class="form-label fw-semibold small">Job Title <span class="text-danger">*</span></label>
+                <input type="text" id="jobTitleInput" class="form-control"
+                       placeholder="e.g., Java Backend Developer, Full Stack Developer">
+            </div>
+
+            <div class="mb-3">
+                <label for="jobDescriptionInput" class="form-label fw-semibold small">Job Description <span class="text-danger">*</span></label>
+                <textarea id="jobDescriptionInput" class="form-control" rows="7"
+                          placeholder="Paste the complete job description, required skills, and responsibilities..."></textarea>
+            </div>
+
+            <div id="jobValidationBox" class="mb-3"></div>
+            <div id="jobSkillsPreview" class="mb-3 d-none">
+                <div class="small fw-semibold text-muted mb-1">Identified Job Skills:</div>
+                <div id="jobSkillsContainer"></div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-2 border-top">
+                <span class="small text-muted">
+                    <i class="bi bi-shield-lock text-primary me-1"></i>
+                    Explainable skill + TF-IDF analysis only &bull; Not a hiring prediction
+                </span>
+                <button type="button" id="analyzeResumeBtn" class="btn btn-primary-blue btn-lg px-4">
+                    <i class="bi bi-cpu me-2"></i>Analyze Resume
+                </button>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/analyze.js}"></script>
+</body>
+</html>
