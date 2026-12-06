@@ -1,5 +1,6 @@
 # Build outputs & compiled artifacts
 target/
+dist/
 *.class
 *.jar
 *.war

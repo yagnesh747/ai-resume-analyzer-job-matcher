@@ -13,12 +13,24 @@
         const clearBtn = document.getElementById('clearHistoryBtn');
 
         try {
-            const response = await fetch('/api/history');
+            const response = await fetch(ResumeApp.apiUrl('/api/history'));
             if (!response.ok) {
-                ResumeApp.showAlert('historyAlertBox', 'danger', 'Unable to load analysis history.');
+                ResumeApp.showAlert(
+                    'historyAlertBox',
+                    'danger',
+                    ResumeApp.backendUnavailableMessage('Unable to load analysis history.')
+                );
                 return;
             }
-            const items = await response.json();
+            const items = await ResumeApp.parseJsonSafe(response);
+            if (!items) {
+                ResumeApp.showAlert(
+                    'historyAlertBox',
+                    'danger',
+                    ResumeApp.backendUnavailableMessage('Unable to parse analysis history response.')
+                );
+                return;
+            }
             if (!Array.isArray(items) || items.length === 0) {
                 container.innerHTML = '';
                 emptyState?.classList.remove('d-none');
@@ -78,22 +90,38 @@
 
     async function deleteEntry(id) {
         if (!id) return;
-        const response = await fetch(`/api/history/${encodeURIComponent(id)}`, { method: 'DELETE' });
-        if (response.ok) {
-            ResumeApp.showAlert('historyAlertBox', 'success', 'History entry removed.');
-            await loadHistory();
-        } else {
-            ResumeApp.showAlert('historyAlertBox', 'danger', 'Failed to delete history entry.');
+        try {
+            const response = await fetch(ResumeApp.apiUrl(`/api/history/${encodeURIComponent(id)}`), { method: 'DELETE' });
+            if (response.ok) {
+                ResumeApp.showAlert('historyAlertBox', 'success', 'History entry removed.');
+                await loadHistory();
+            } else {
+                ResumeApp.showAlert(
+                    'historyAlertBox',
+                    'danger',
+                    ResumeApp.backendUnavailableMessage('Failed to delete history entry.')
+                );
+            }
+        } catch (err) {
+            ResumeApp.showAlert('historyAlertBox', 'danger', ResumeApp.backendUnavailableMessage('Failed to delete history entry.'));
         }
     }
 
     async function clearAllHistory() {
-        const response = await fetch('/api/history', { method: 'DELETE' });
-        if (response.ok) {
-            ResumeApp.showAlert('historyAlertBox', 'success', 'All history entries cleared.');
-            await loadHistory();
-        } else {
-            ResumeApp.showAlert('historyAlertBox', 'danger', 'Failed to clear history.');
+        try {
+            const response = await fetch(ResumeApp.apiUrl('/api/history'), { method: 'DELETE' });
+            if (response.ok) {
+                ResumeApp.showAlert('historyAlertBox', 'success', 'All history entries cleared.');
+                await loadHistory();
+            } else {
+                ResumeApp.showAlert(
+                    'historyAlertBox',
+                    'danger',
+                    ResumeApp.backendUnavailableMessage('Failed to clear history.')
+                );
+            }
+        } catch (err) {
+            ResumeApp.showAlert('historyAlertBox', 'danger', ResumeApp.backendUnavailableMessage('Failed to clear history.'));
         }
     }
 })();

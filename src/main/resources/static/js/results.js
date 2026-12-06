@@ -260,14 +260,19 @@
         ResumeApp.setLoading(true, 'Generating downloadable PDF report...');
 
         try {
-            const response = await fetch('/api/report/download', {
+            const response = await fetch(ResumeApp.apiUrl('/api/report/download'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(currentResult)
             });
 
             if (!response.ok) {
-                ResumeApp.showAlert('resultsAlertBox', 'danger', 'Failed to generate PDF report.');
+                const errData = await ResumeApp.parseJsonSafe(response);
+                ResumeApp.showAlert(
+                    'resultsAlertBox',
+                    'danger',
+                    (errData && errData.message) || ResumeApp.backendUnavailableMessage('Failed to generate PDF report.')
+                );
                 return;
             }
 
@@ -287,7 +292,11 @@
             anchor.remove();
             window.URL.revokeObjectURL(url);
         } catch (err) {
-            ResumeApp.showAlert('resultsAlertBox', 'danger', 'Error downloading PDF report.');
+            ResumeApp.showAlert(
+                'resultsAlertBox',
+                'danger',
+                ResumeApp.backendUnavailableMessage('Error downloading PDF report.')
+            );
         } finally {
             ResumeApp.setLoading(false);
         }

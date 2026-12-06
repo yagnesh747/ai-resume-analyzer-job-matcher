@@ -204,6 +204,16 @@ ai-resume-analyzer/
    http://localhost:8080
    ```
 
+### Cloud Deployment (Vercel Frontend + Spring Boot Backend)
+Vercel hosts static frontends and Node/serverless runtimes, not persistent Spring Boot JVM processes. This project supports **both** monolithic local/Docker deployment and split cloud deployment:
+1. **Deploy the Spring Boot Backend (Render / Railway / Fly.io / Koyeb)** using the included `Dockerfile`:
+   - Set `PORT=8080` (or platform-injected `PORT`) and `CORS_ALLOWED_ORIGINS=https://ai-resume-analyzer-job-matcher-hlnj.vercel.app,http://localhost:8080`.
+2. **Deploy the Static Frontend on Vercel** using `vercel.json` + `scripts/build-vercel.mjs`:
+   - Build Command: `node scripts/build-vercel.mjs` (or `npm run build`)
+   - Output Directory: `dist`
+   - Environment Variable: `BACKEND_API_URL=https://your-deployed-backend-url`
+   - Clean URLs (`/`, `/analyze`, `/results`, `/history`, `/about`) are handled automatically via `vercel.json`.
+
 ---
 
 ## 10. API Documentation

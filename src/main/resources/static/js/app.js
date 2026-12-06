@@ -1,8 +1,45 @@
 /**
- * Shared frontend utilities for ResumeAI.
+ * Shared frontend utilities and API URL resolution for ResumeAI.
  */
 (function () {
     window.ResumeApp = {
+        getApiBaseUrl() {
+            const raw = window.RESUME_AI_CONFIG && window.RESUME_AI_CONFIG.apiBaseUrl;
+            return typeof raw === 'string' ? raw.trim().replace(/\/+$/, '') : '';
+        },
+
+        apiUrl(path) {
+            const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+            const base = this.getApiBaseUrl();
+            return base ? `${base}${normalizedPath}` : normalizedPath;
+        },
+
+        isStaticWithoutBackend() {
+            const host = window.location.hostname;
+            const isLocal = host === 'localhost' || host === '127.0.0.1';
+            return !this.getApiBaseUrl() && !isLocal;
+        },
+
+        backendUnavailableMessage(fallback) {
+            if (this.isStaticWithoutBackend()) {
+                return 'Spring Boot backend API URL (BACKEND_API_URL) is not configured for this Vercel deployment. Deploy the Java backend using the included Dockerfile and set BACKEND_API_URL in Vercel Environment Variables.';
+            }
+            return fallback || 'Unable to communicate with the Spring Boot backend server.';
+        },
+
+        async parseJsonSafe(response) {
+            const contentType = response.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+                return await response.json();
+            }
+            const rawText = await response.text();
+            try {
+                return JSON.parse(rawText);
+            } catch {
+                return null;
+            }
+        },
+
         escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str)

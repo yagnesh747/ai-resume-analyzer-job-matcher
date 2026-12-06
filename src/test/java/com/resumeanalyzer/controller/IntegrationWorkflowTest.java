@@ -29,6 +29,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -439,5 +440,18 @@ class IntegrationWorkflowTest {
             doc.save(out);
             return out.toByteArray();
         }
+    }
+
+    @Test
+    void vercelCorsPreflightAndRuntimeEnvJsWorkCleanly() throws Exception {
+        mockMvc.perform(get("/js/env.js"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(options("/api/matching/analyze")
+                        .header("Origin", "https://ai-resume-analyzer-job-matcher-hlnj.vercel.app")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin",
+                        "https://ai-resume-analyzer-job-matcher-hlnj.vercel.app"));
     }
 }

@@ -257,7 +257,7 @@
         formData.append('file', file);
 
         const xhr = new XMLHttpRequest();
-        xhr.open('POST', '/api/resume/upload', true);
+        xhr.open('POST', ResumeApp.apiUrl('/api/resume/upload'), true);
 
         xhr.upload.onprogress = (event) => {
             if (event.lengthComputable) {
@@ -272,17 +272,22 @@
             const fileInput = document.getElementById('resumeFileInput');
             if (fileInput) fileInput.value = '';
 
-            let data = {};
+            let data = null;
             try {
                 data = JSON.parse(xhr.responseText);
             } catch (ignored) {
-                ResumeApp.showAlert('resumeAlertBox', 'danger', 'Unexpected response from server.');
+                document.getElementById('homeContinueBtn')?.classList.add('d-none');
+                ResumeApp.showAlert(
+                    'resumeAlertBox',
+                    'danger',
+                    ResumeApp.backendUnavailableMessage('Unexpected non-JSON response from backend server.')
+                );
                 return;
             }
 
             if (xhr.status < 200 || xhr.status >= 300) {
                 document.getElementById('homeContinueBtn')?.classList.add('d-none');
-                ResumeApp.showAlert('resumeAlertBox', 'danger', data.message || 'Failed to extract resume text.');
+                ResumeApp.showAlert('resumeAlertBox', 'danger', (data && data.message) || 'Failed to extract resume text.');
                 return;
             }
 
@@ -305,7 +310,11 @@
             hideProgress();
             const fileInput = document.getElementById('resumeFileInput');
             if (fileInput) fileInput.value = '';
-            ResumeApp.showAlert('resumeAlertBox', 'danger', 'Network or server error while uploading resume.');
+            ResumeApp.showAlert(
+                'resumeAlertBox',
+                'danger',
+                ResumeApp.backendUnavailableMessage('Network or server error while uploading resume.')
+            );
         };
 
         xhr.send(formData);
@@ -320,14 +329,18 @@
 
         ResumeApp.setLoading(true, 'Extracting text and detecting technical skills...');
         try {
-            const response = await fetch('/api/resume/analyze-text', {
+            const response = await fetch(ResumeApp.apiUrl('/api/resume/analyze-text'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ text })
             });
-            const data = await response.json();
-            if (!response.ok) {
-                ResumeApp.showAlert(alertTargetId, 'danger', data.message || 'Unable to process resume text.');
+            const data = await ResumeApp.parseJsonSafe(response);
+            if (!response.ok || !data) {
+                ResumeApp.showAlert(
+                    alertTargetId,
+                    'danger',
+                    (data && data.message) || ResumeApp.backendUnavailableMessage('Unable to process resume text.')
+                );
                 return;
             }
 
@@ -354,7 +367,11 @@
                 window.location.href = '/analyze?draft=1';
             }
         } catch (err) {
-            ResumeApp.showAlert(alertTargetId, 'danger', 'Error communicating with the backend processor.');
+            ResumeApp.showAlert(
+                alertTargetId,
+                'danger',
+                ResumeApp.backendUnavailableMessage('Error communicating with the backend processor.')
+            );
         } finally {
             ResumeApp.setLoading(false);
         }
@@ -375,14 +392,18 @@
         }
 
         try {
-            const response = await fetch('/api/job/validate', {
+            const response = await fetch(ResumeApp.apiUrl('/api/job/validate'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ jobTitle, jobDescription })
             });
-            const data = await response.json();
-            if (!response.ok) {
-                ResumeApp.showAlert('jobValidationBox', 'danger', data.message || 'Job description validation failed.');
+            const data = await ResumeApp.parseJsonSafe(response);
+            if (!response.ok || !data) {
+                ResumeApp.showAlert(
+                    'jobValidationBox',
+                    'danger',
+                    (data && data.message) || ResumeApp.backendUnavailableMessage('Job description validation failed.')
+                );
                 document.getElementById('jobSkillsPreview')?.classList.add('d-none');
                 return false;
             }
@@ -398,10 +419,14 @@
     async function loadSampleProfile(role) {
         ResumeApp.setLoading(true, 'Loading synthetic sample resume and job description...');
         try {
-            const response = await fetch(`/api/samples/${encodeURIComponent(role)}`);
-            const sample = await response.json();
-            if (!response.ok) {
-                ResumeApp.showAlert('globalAnalyzeAlert', 'danger', sample.message || 'Unable to load sample.');
+            const response = await fetch(ResumeApp.apiUrl(`/api/samples/${encodeURIComponent(role)}`));
+            const sample = await ResumeApp.parseJsonSafe(response);
+            if (!response.ok || !sample) {
+                ResumeApp.showAlert(
+                    'globalAnalyzeAlert',
+                    'danger',
+                    (sample && sample.message) || ResumeApp.backendUnavailableMessage('Unable to load sample.')
+                );
                 return;
             }
 
@@ -459,20 +484,28 @@
 
         ResumeApp.setLoading(true, 'Computing Skill Match & TF-IDF Cosine Similarity...');
         try {
-            const response = await fetch('/api/matching/analyze', {
+            const response = await fetch(ResumeApp.apiUrl('/api/matching/analyze'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-            const data = await response.json();
-            if (!response.ok) {
-                ResumeApp.showAlert('jobValidationBox', 'danger', data.message || 'Analysis failed.');
+            const data = await ResumeApp.parseJsonSafe(response);
+            if (!response.ok || !data) {
+                ResumeApp.showAlert(
+                    'jobValidationBox',
+                    'danger',
+                    (data && data.message) || ResumeApp.backendUnavailableMessage('Analysis failed.')
+                );
                 return;
             }
             sessionStorage.setItem('resumeMatchResult', JSON.stringify(data));
             window.location.href = '/results';
         } catch (err) {
-            ResumeApp.showAlert('globalAnalyzeAlert', 'danger', 'Server error while running analysis.');
+            ResumeApp.showAlert(
+                'globalAnalyzeAlert',
+                'danger',
+                ResumeApp.backendUnavailableMessage('Server error while running analysis.')
+            );
         } finally {
             ResumeApp.setLoading(false);
         }

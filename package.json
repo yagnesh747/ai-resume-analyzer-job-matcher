@@ -1,0 +1,12 @@
+{
+  "name": "ai-resume-analyzer-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static frontend build pipeline for deploying the ResumeAI UI to Vercel alongside the Spring Boot API backend.",
+  "scripts": {
+    "build": "node scripts/build-vercel.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
