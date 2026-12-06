@@ -290,7 +290,7 @@ $$\text{Combined Score} = (\text{Skill Match Score} \times 0.70) + (\text{TF-IDF
 
 *(Note: No static screenshot images are committed in this repository; run the application locally at `http://localhost:8080` to preview the Home Page, Resume Checker 3-step workflow, Chart.js Results Dashboard, and About page.)*
 
-1. Open `http://localhost:8080` (**Home** page) and upload a PDF or DOCX resume (or click **Open Resume Checker** -> `/analyze`).
+1. Open `https://ai-resume-analyzer-job-matcher-hlnj.vercel.app/` (**Home** page) and upload a PDF or DOCX resume (or click **Open Resume Checker** -> `/analyze`).
 2. Review the extracted resume text and detected skills in Step 2; optionally add or remove skills (manually added skills are tracked separately as **Manually Confirmed Skills**).
 3. Enter your exact target Job Title and Job Description in Step 3, optionally preview JD skills, and click **Analyze Resume**.
 4. Inspect the **Results Dashboard** (`/results`) with Overall Match %, Skill Match %, TF-IDF Similarity %, Explicitly Matched / Manually Confirmed / Inferred / Not Detected categories, Supporting Evidence, Keywords, and Suggestions.
